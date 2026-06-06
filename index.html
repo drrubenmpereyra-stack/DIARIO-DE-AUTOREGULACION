@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA ÉLITE 7.0 | DIARIO DE AUTO-REGULACIÓN (DAR)</title>
+    <!-- Tailwind CSS para diseño y maquetación táctica -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;700&family=Orbitron:wght@700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        celeste: '#00FFFF',
+                        fucsia: '#bd00ff',
+                        esmeralda: '#00FF88',
+                        'celeste-glow': 'rgba(0, 255, 255, 0.4)',
+                        'fucsia-glow': 'rgba(189, 0, 255, 0.4)',
+                        'esmeralda-glow': 'rgba(0, 255, 136, 0.4)',
+                        negro: '#050505',
+                        gris: '#111827',
+                        'gris-panel': '#0a0f18',
+                        'borde-cyber': '#1e293b'
+                    },
+                    fontFamily: {
+                        sans: ['Urbanist', 'sans-serif'],
+                        ui: ['Orbitron', 'sans-serif'],
+                        mono: ['Courier Prime', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .custom-glow-celeste {
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.4), inset 0 0 5px rgba(0, 255, 255, 0.4);
+        }
+        .custom-glow-fucsia {
+            box-shadow: 0 0 15px rgba(189, 0, 255, 0.4), inset 0 0 5px rgba(189, 0, 255, 0.4);
+        }
+        .text-glow-celeste {
+            text-shadow: 0 0 8px #00FFFF;
+        }
+        .text-glow-fucsia {
+            text-shadow: 0 0 8px #bd00ff;
+        }
+        .text-glow-esmeralda {
+            text-shadow: 0 0 8px #00FF88;
+        }
+        .scroller::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scroller::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        .scroller::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        .scroller::-webkit-scrollbar-thumb:hover {
+            background: #00FFFF;
+        }
+        .interactive-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .interactive-card:hover {
+            border-color: #00FFFF !important;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.2);
+        }
+        .trigger-badge {
+            transition: all 0.2s ease;
+        }
+        .trigger-badge.selected {
+            background-color: #1a0329 !important;
+            border-color: #bd00ff !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 8px rgba(189, 0, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-black text-slate-300 font-sans min-h-screen flex flex-col overflow-y-auto lg:overflow-hidden">
+
+    <!-- CABECERA INSTITUCIONAL -->
+    <header class="bg-black border-b border-borde-cyber px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-4 z-10 shrink-0">
+        <div class="flex items-center gap-4">
+            <div class="w-3 h-3 rounded-full bg-celeste animate-pulse"></div>
+            <div>
+                <h1 class="font-ui text-md tracking-widest text-celeste text-glow-celeste">SISTEMA ÉLITE 7.0 — DIARIO DAR</h1>
+                <p class="text-xs text-slate-500 font-mono">DIARIO DE AUTO-REGULACIÓN DEL ANALISTA Y CONTROL DEL EJE HPA</p>
+            </div>
+        </div>
+        <div class="text-center sm:text-right font-mono text-xs">
+            <span class="text-slate-500">AUTOR DEL MÉTODO:</span>
+            <span class="text-slate-200 block">DR. Y MGTER. RUBÉN M. PEREYRA</span>
+        </div>
+    </header>
+
+    <!-- CUERPO PRINCIPAL EN MULTI-PANELES -->
+    <main class="flex-grow flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden w-full">
+        
+        <!-- PANEL IZQUIERDO: HISTORIAL PERMANENTE DE REGISTROS (LOGS) -->
+        <div class="w-full lg:w-4/12 bg-black border-r border-borde-cyber p-6 flex flex-col justify-start overflow-y-auto scroller">
+            <div class="border-b border-borde-cyber pb-3 mb-4">
+                <span class="bg-celeste/10 border border-celeste/20 text-celeste text-[9px] font-mono px-2 py-0.5 rounded uppercase font-bold tracking-widest">Historial Clínico de Regulación</span>
+                <h3 class="text-lg font-bold text-white uppercase font-ui mt-2">Log de Sesiones DAR</h3>
+                <p class="text-xs text-slate-500 font-mono">Histórico de Resonancia Contratransferencial</p>
+            </div>
+
+            <!-- Buscador interno -->
+            <div class="mb-4">
+                <div class="relative">
+                    <input type="text" id="log-search" oninput="filterLogs()" placeholder="Buscar por paciente o gatillo..." class="w-full bg-neutral-950 border border-borde-cyber text-xs rounded p-2.5 pl-9 text-slate-300 focus:border-celeste outline-none font-mono">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3.5 text-slate-600 text-xs"></i>
+                </div>
+            </div>
+
+            <!-- Contenedor dinámico de registros antiguos -->
+            <div id="logs-container" class="space-y-3 overflow-y-auto pr-1 flex-grow max-h-[480px] lg:max-h-none scroller">
+                <!-- Se inyectan por JS -->
+            </div>
+        </div>
+
+        <!-- PANEL CENTRAL: COCKPIT DE REGISTRO ACTIVO (FORMULARIO) -->
+        <div class="w-full lg:w-4/12 bg-gris-panel border-r border-borde-cyber p-6 flex flex-col justify-start overflow-y-auto scroller">
+            <div class="border-b border-borde-cyber pb-3 mb-5">
+                <span class="bg-fucsia/10 border border-fucsia/20 text-fucsia text-[9px] font-mono px-2 py-0.5 rounded uppercase font-bold tracking-widest">Entrada de Telemetría DAR</span>
+                <h3 class="text-lg font-bold text-white uppercase font-ui mt-2">Nueva Bitácora</h3>
+                <p class="text-xs text-slate-500 font-mono">Monitoreo de Impacto del Encuadre</p>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Paciente / Ficha -->
+                <div>
+                    <label class="text-slate-500 text-[10px] font-mono uppercase block mb-1">Identificación del Paciente:</label>
+                    <div class="relative">
+                        <input type="text" id="paciente" placeholder="Nombre completo o Iniciales (Ej: LUCAS B.)" class="w-full bg-black border border-borde-cyber text-xs rounded p-3 text-white focus:border-celeste outline-none font-mono uppercase">
+                        <i class="fa-solid fa-user-doctor absolute right-3 top-3.5 text-slate-600 text-xs"></i>
+                    </div>
+                </div>
+
+                <!-- Selección de Estados Biométricos (Eje HPA) -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-slate-500 text-[10px] font-mono uppercase block mb-1">Estatus Pre-Sesión:</label>
+                        <select id="preSesion" class="w-full bg-black border border-borde-cyber text-xs rounded p-3 text-white focus:border-celeste outline-none font-mono">
+                            <option value="Equilibrio">🔵 Equilibrio Basal</option>
+                            <option value="Alerta/Ansiedad">🟡 Alerta / Ansiedad</option>
+                            <option value="Fatiga">🔴 Fatiga / Desgaste</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-slate-500 text-[10px] font-mono uppercase block mb-1">Estatus Post-Sesión:</label>
+                        <select id="postSesion" class="w-full bg-black border border-borde-cyber text-xs rounded p-3 text-white focus:border-celeste outline-none font-mono">
+                            <option value="Homeostasis">🟢 Homeostasis Sólida</option>
+                            <option value="Hiperactivación">🟡 Hiperactivación</option>
+                            <option value="Agotamiento">🔴 Agotamiento Crítico</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Gatillos Contratransferenciales -->
+                <div>
+                    <label class="text-slate-500 text-[10px] font-mono uppercase block mb-2">Gatillos Contratransferenciales Detectados:</label>
+                    <div class="grid grid-cols-2 gap-2 text-[10px] font-mono">
+                        <div onclick="toggleTrigger(this)" class="trigger-badge bg-black/60 border border-borde-cyber p-2 rounded cursor-pointer text-slate-400 hover:border-fucsia text-center truncate">
+                            Demanda Erotizada
+                        </div>
+                        <div onclick="toggleTrigger(this)" class="trigger-badge bg-black/60 border border-borde-cyber p-2 rounded cursor-pointer text-slate-400 hover:border-fucsia text-center truncate">
+                            Agresión Narcisista
+                        </div>
+                        <div onclick="toggleTrigger(this)" class="trigger-badge bg-black/60 border border-borde-cyber p-2 rounded cursor-pointer text-slate-400 hover:border-fucsia text-center truncate">
+                            Pasividad / Sueño
+                        </div>
+                        <div onclick="toggleTrigger(this)" class="trigger-badge bg-black/60 border border-borde-cyber p-2 rounded cursor-pointer text-slate-400 hover:border-fucsia text-center truncate">
+                            Ataque al Encuadre
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Nota clínica -->
+                <div>
+                    <label class="text-slate-500 text-[10px] font-mono uppercase block mb-1">Nota de Resonancia Subjetiva:</label>
+                    <textarea id="nota" rows="3" placeholder="Scribe las fantasías, corporalidad o tensiones experimentadas durante la sesión..." class="w-full bg-black border border-borde-cyber text-xs rounded p-3 text-slate-300 focus:border-celeste outline-none font-sans leading-relaxed text-justify"></textarea>
+                </div>
+
+                <!-- Botón de Registro Clínico -->
+                <button onclick="registerSession()" class="w-full bg-celeste text-black font-bold text-xs uppercase py-3.5 hover:bg-white hover:text-black transition tracking-wider rounded custom-glow-celeste font-ui">
+                    Registrar y Analizar <i class="fa-solid fa-calculator ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- PANEL DERECHO: ANALIZADOR PERICIAL Y ESTADO BIOMÉTRICO -->
+        <div class="w-full lg:w-4/12 bg-black p-6 flex flex-col justify-between overflow-y-auto scroller">
+            
+            <div class="space-y-6">
+                <div class="border-b border-borde-cyber pb-3">
+                    <span class="bg-esmeralda/10 border border-esmeralda/20 text-esmeralda text-[9px] font-mono px-2 py-0.5 rounded uppercase font-bold tracking-widest">Inferencia de Regulación</span>
+                    <h3 class="text-lg font-bold text-white uppercase font-ui mt-2">Análisis de Eje HPA</h3>
+                    <p class="text-xs text-slate-500 font-mono">Auditoría del Impacto Neurobiológico</p>
+                </div>
+
+                <!-- Card de Evaluación Dinámica -->
+                <div id="analisis-vacio" class="border border-borde-cyber border-dashed p-8 rounded-lg text-center text-slate-500 font-mono text-xs">
+                    <i class="fa-solid fa-heart-pulse text-4xl text-slate-700 animate-pulse mb-3"></i>
+                    <p>Esperando telemetría de sesión para calcular índice de desgaste...</p>
+                </div>
+
+                <div id="analisis-panel" class="hidden space-y-4">
+                    <!-- Gauge de Estrés Reactivo -->
+                    <div class="bg-gris-panel border border-borde-cyber p-4 rounded-lg flex flex-col gap-2">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[10px] font-bold font-mono text-slate-400 uppercase">Estatus de Stress Endocrino:</span>
+                            <span id="hpa-status-badge" class="text-[10px] font-bold font-mono text-esmeralda bg-esmeralda/10 border border-esmeralda/20 px-2 py-0.5 rounded uppercase">HOMEOSTASIS</span>
+                        </div>
+                        <div class="w-full bg-neutral-900 h-2.5 rounded-full overflow-hidden border border-borde-cyber">
+                            <div id="hpa-stress-bar" class="bg-esmeralda h-full transition-all duration-500" style="width: 20%;"></div>
+                        </div>
+                        <p id="hpa-stress-desc" class="text-[11px] text-slate-400 leading-relaxed font-sans text-justify mt-1">
+                            Homeostasis fisiológica basal. La corteza prefrontal modula activamente la amígdala.
+                        </p>
+                    </div>
+
+                    <!-- Cuadro de Inferencia Pericial -->
+                    <div class="bg-gris-panel border border-borde-cyber rounded-lg p-5 space-y-4">
+                        <div class="flex items-center gap-2 border-b border-borde-cyber pb-2">
+                            <i id="feedback-icon" class="fa-solid fa-circle-check text-esmeralda text-lg"></i>
+                            <span id="feedback-title" class="font-ui text-xs font-bold uppercase tracking-wider text-white">Dictamen de Regulación</span>
+                        </div>
+                        <div class="space-y-3 font-sans text-xs">
+                            <div class="bg-fucsia/5 border border-fucsia/10 p-3 rounded">
+                                <span class="text-fucsia font-mono font-bold uppercase block mb-1">Riesgo Contratransferencial:</span>
+                                <p id="feedback-clinical" class="text-slate-300 text-justify leading-relaxed">
+                                    -
+                                </p>
+                            </div>
+                            <div class="bg-celeste/5 border border-celeste/10 p-3 rounded">
+                                <span class="text-celeste font-mono font-bold uppercase block mb-1">Medidas de Restauración:</span>
+                                <p id="feedback-neuro" class="text-slate-300 text-justify leading-relaxed font-mono text-[11px]">
+                                    -
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Control de datos -->
+            <div class="border-t border-borde-cyber pt-4 mt-6 flex gap-3">
+                <button onclick="clearAllData()" class="w-1/2 bg-transparent hover:bg-neutral-900 text-slate-500 hover:text-white border border-borde-cyber text-[10px] font-mono py-2.5 rounded uppercase transition font-bold tracking-wider">
+                    <i class="fa-solid fa-trash-can mr-2"></i>Limpiar Todo
+                </button>
+                <button id="print-btn" disabled onclick="window.print()" class="w-1/2 bg-neutral-900 text-neutral-600 border border-neutral-800 text-[10px] font-mono py-2.5 rounded uppercase transition font-bold tracking-wider cursor-not-allowed">
+                    <i class="fa-solid fa-print mr-2"></i>Imprimir Log
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- NOTIFICACIONES / MODAL -->
+    <div id="custom-modal-alert" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-gris-panel border-2 border-borde-cyber rounded-lg max-w-md w-full p-6 shadow-2xl relative overflow-hidden">
+            <div id="modal-accent-strip" class="absolute top-0 left-0 w-full h-1 bg-celeste"></div>
+            
+            <div class="flex items-start gap-4 mt-2">
+                <div id="modal-icon-container" class="text-2xl text-celeste mt-0.5">
+                    <i class="fa-solid fa-circle-info"></i>
+                </div>
+                <div class="flex-grow">
+                    <h3 id="modal-title" class="text-white font-ui font-bold text-sm uppercase tracking-wide">ALERTA</h3>
+                    <p id="modal-message" class="text-slate-400 text-xs leading-relaxed mt-2 text-justify">
+                        Mensaje...
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-end">
+                <button onclick="closeCustomAlert()" class="bg-celeste text-black font-bold text-xs uppercase px-5 py-2.5 hover:bg-white transition duration-200">
+                    Entendido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER DE CONTROL INTERNO -->
+    <footer class="bg-black border-t border-borde-cyber px-6 py-3 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] font-mono text-slate-500 shrink-0">
+        <span>SUITE INTEGRADA DE REGISTRO CLÍNICO DIARIO DAR V.7.0</span>
+        <span>AULA VIRTUAL CLÍNICA DE LA CONVERGENCIA — DR. PEREYRA</span>
+    </footer>
+
+    <!-- LÓGICA DE CONTROL DEL DIARIO (JAVASCRIPT) -->
+    <script>
+        // 1. MOTOR DE AUDIO NATIVO
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playFeedbackBeep(type) {
+            try {
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === "success") {
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                    osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.1); // A5
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else if (type === "error") {
+                    osc.type = "sawtooth";
+                    osc.frequency.setValueAtTime(140, audioCtx.currentTime); 
+                    osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.4); 
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === "complete") {
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.12);
+                    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.24);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.5);
+                }
+            } catch (err) {
+                console.log("AudioContext bloqueado o no soportado.");
+            }
+        }
+
+        // 2. BASE DE DATOS LOCAL INICIAL CON CASOS DE EJEMPLO REALES
+        const initialLogs = [
+            {
+                id: 1,
+                paciente: "MATEO R.",
+                date: "2026-06-05 10:20",
+                pre: "Alerta/Ansiedad",
+                post: "Homeostasis",
+                triggers: ["Ataque al Encuadre"],
+                nota: "El paciente cuestionó de manera agresiva las normas del encuadre económico. Al sostener la asimetría sin defenderme verbalmente, experimenté una estabilización psicofisiológica posterior. Se preservó la posición analítica.",
+                desgaste: 30,
+                feedbackClinical: "Excelente contención técnica. La neutralidad clínica evitó la colusión reactiva con la agresión narcisista, permitiendo que la resistencia se asimile como material de discurso.",
+                feedbackNeuro: "Regulación prefrontal estable. La corteza anterior del cíngulo moduló adecuadamente las descargas autónomas periféricas."
+            },
+            {
+                id: 2,
+                paciente: "VALERIA P.",
+                date: "2026-06-04 18:30",
+                pre: "Equilibrio",
+                post: "Hiperactivación",
+                triggers: ["Demanda Erotizada", "Pasividad / Sueño"],
+                nota: "Sesión marcada por intentos velados de erotización de la transferencia. Sentí incomodidad gástrica interna y tensión simpática. Me costó volver a equilibrar la escucha.",
+                desgaste: 65,
+                feedbackClinical: "Se detecta resonancia contratransferencial aguda. El acting-out del paciente penetró la barrera analítica primaria, induciendo tensiones somáticas.",
+                feedbackNeuro: "Activación del eje HPA con elevación leve de catecolaminas autónomas. Requiere supervisión de higiene mental."
+            },
+            {
+                id: 3,
+                paciente: "JORGE F.",
+                date: "2026-06-03 14:15",
+                pre: "Fatiga",
+                post: "Agotamiento",
+                triggers: ["Agresión Narcisista"],
+                nota: "El paciente recurrió a devaluaciones sistemáticas contra mi formación. Fatiga acumulada notable. Sensación de pesadez cervical y deseos de dar por finalizada la sesión antes de término.",
+                desgaste: 90,
+                feedbackClinical: "Alerta de Burnout pericial. La devaluación agresiva del paciente coludió directamente con un Yo del analista ya fatigado y desprovisto de filtros de asimilación.",
+                feedbackNeuro: "Secuestro amigdalino masivo con cortisol libre elevado. Pausa obligada de restauración y supervisión pericial de urgencia."
+            }
+        ];
+
+        let database = [];
+
+        // 3. INICIALIZADOR DE INTERFAZ Y LOCAL STORAGE
+        window.onload = function() {
+            const cached = localStorage.getItem("dar_db_v7");
+            if (cached) {
+                database = JSON.parse(cached);
+            } else {
+                database = [...initialLogs];
+                saveToCache();
+            }
+            renderLogs();
+        };
+
+        function saveToCache() {
+            localStorage.setItem("dar_db_v7", JSON.stringify(database));
+        }
+
+        // 4. CONTROLADORES DE RENDERIZADO
+        function renderLogs() {
+            const container = document.getElementById('logs-container');
+            const searchVal = document.getElementById('log-search').value.toLowerCase();
+            
+            // Habilitar o deshabilitar botón de impresión
+            const printBtn = document.getElementById('print-btn');
+            if (database.length > 0) {
+                printBtn.disabled = false;
+                printBtn.className = "w-1/2 bg-celeste text-black border border-celeste text-[10px] font-mono py-2.5 rounded uppercase transition font-bold tracking-wider hover:bg-white cursor-pointer";
+            } else {
+                printBtn.disabled = true;
+                printBtn.className = "w-1/2 bg-neutral-900 text-neutral-600 border border-neutral-800 text-[10px] font-mono py-2.5 rounded uppercase transition font-bold tracking-wider cursor-not-allowed";
+            }
+
+            const filtered = database.filter(item => {
+                const triggerText = item.triggers.join(' ').toLowerCase();
+                return item.paciente.toLowerCase().includes(searchVal) || 
+                       item.nota.toLowerCase().includes(searchVal) || 
+                       triggerText.includes(searchVal);
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-slate-600 italic font-mono text-[11px] text-center py-6">Ningún registro coincide con el criterio.</div>`;
+                return;
+            }
+
+            // Inyectar ítems de bitácora
+            container.innerHTML = filtered.map(item => {
+                let badgeColor = "text-esmeralda bg-esmeralda/10 border-esmeralda/20";
+                if (item.desgaste >= 75) {
+                    badgeColor = "text-red-500 bg-red-500/10 border-red-500/20";
+                } else if (item.desgaste >= 40) {
+                    badgeColor = "text-yellow-500 bg-yellow-500/10 border-yellow-500/20";
+                }
+
+                const triggerBadges = item.triggers.map(t => 
+                    `<span class="bg-neutral-900 border border-borde-cyber px-1.5 py-0.5 rounded text-[8px] text-slate-400 font-mono">${t}</span>`
+                ).join('');
+
+                return `
+                    <div onclick="selectLogEntry(${item.id})" class="interactive-card bg-gris-panel border border-borde-cyber p-3.5 rounded-lg cursor-pointer flex flex-col justify-between gap-2">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-white uppercase font-mono">${item.paciente}</span>
+                                <span class="text-[9px] text-slate-500 block font-mono">${item.date}</span>
+                            </div>
+                            <span class="text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${badgeColor}">
+                                STRESS: ${item.desgaste}%
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-sans line-clamp-2 text-justify leading-relaxed">
+                            ${item.nota || 'Sin comentarios clínicos.'}
+                        </p>
+                        ${item.triggers.length > 0 ? `<div class="flex flex-wrap gap-1 mt-1">${triggerBadges}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 5. SELECCIÓN DE GATILLOS MULTI-TABS
+        function toggleTrigger(element) {
+            if (element.classList.contains('selected')) {
+                element.classList.remove('selected');
+            } else {
+                element.classList.add('selected');
+            }
+        }
+
+        function getSelectedTriggers() {
+            const selected = document.querySelectorAll('.trigger-badge.selected');
+            return Array.from(selected).map(el => el.innerText.trim());
+        }
+
+        function resetTriggerBadges() {
+            document.querySelectorAll('.trigger-badge.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+        }
+
+        // 6. ADQUISICIÓN Y CÁLCULO DE TELEMETRÍA (FÓRMULA DAR)
+        function registerSession() {
+            const paciente = document.getElementById('paciente').value.trim();
+            const pre = document.getElementById('preSesion').value;
+            const post = document.getElementById('postSesion').value;
+            const nota = document.getElementById('nota').value.trim();
+            const triggers = getSelectedTriggers();
+
+            if (!paciente) {
+                playFeedbackBeep("error");
+                showCustomAlert("Error de Registro", "Por favor, ingrese el nombre o iniciales del paciente para formalizar el registro.", "error");
+                return;
+            }
+
+            // CALCULO DINÁMICO DE DESGASTE BIOMÉTRICO (Eje HPA Delta)
+            let desgaste = 20; // Basal
+            let cliniFeedback = "";
+            let neuroFeedback = "";
+
+            if (pre === "Equilibrio") {
+                if (post === "Homeostasis") {
+                    desgaste = 15;
+                    cliniFeedback = "La posición analítica y la asimetría del encuadre se preservaron impecables. El analista funcionó como continente óptimo.";
+                    neuroFeedback = "Tono vagal (parasimpático) equilibrado en niveles óptimos de regulación autonómica.";
+                } else if (post === "Hiperactivación") {
+                    desgaste = 55;
+                    cliniFeedback = "Se detecta resonancia contratransferencial activa. El discurso o actuación del paciente irrumpió defensivamente en tu Yo.";
+                    neuroFeedback = "Activación simpática reactiva de nivel medio con leve segregación de adrenalina. Requiere autorregulación.";
+                } else { // Agotamiento
+                    desgaste = 80;
+                    cliniFeedback = "Colapso defensivo agudo. Pasaste de un estado equilibrado a la asimilación muda del conflicto del paciente sin metabolizar.";
+                    neuroFeedback = "Inundación límbica con elevación súbita de cortisol. Riesgo de acumulación tóxica alostática.";
+                }
+            } else if (pre === "Alerta/Ansiedad") {
+                if (post === "Homeostasis") {
+                    desgaste = 30;
+                    cliniFeedback = "Excelente modulación contratransferencial. El analista logró neutralizar su propia ansiedad inicial mediante la atención flotante.";
+                    neuroFeedback = "La corteza prefrontal inhibió activamente las ráfagas amigdalinas iniciales, restituyendo la calma.";
+                } else if (post === "Hiperactivación") {
+                    desgaste = 70;
+                    cliniFeedback = "Fallas en el encuadre por identificación proyectiva. Te has enganchado simétricamente en el conflicto que trajo el paciente.";
+                    neuroFeedback = "Resonancia hormonal sostenida en el eje HPA. Taquicardia cervical leve e inhibición ejecutiva.";
+                } else { // Agotamiento
+                    desgaste = 90;
+                    cliniFeedback = "Alerta de Desborde Clínico. Se produjo una claudicación absoluta de la higiene mental. El analista absorbió sádicamente la agresión.";
+                    neuroFeedback = "Saturación del eje neuroendocrino con fatiga prefrontal masiva. Se ordena suspender sesiones por el día.";
+                }
+            } else { // Pre: Fatiga
+                if (post === "Homeostasis") {
+                    desgaste = 45;
+                    cliniFeedback = "Logro pericial adaptativo. A pesar del cansancio, sostuviste la función continente con esfuerzo cognitivo saludable.";
+                    neuroFeedback = "Modulación de emergencia por plasticidad fronto-cortical. Homeostasis metabólica forzada.";
+                } else if (post === "Hiperactivación") {
+                    desgaste = 85;
+                    cliniFeedback = "Alto riesgo de descompensación adaptativa. La fatiga acumulada inhibió tu barrera de asimilación, actuando el cansancio de forma hostil.";
+                    neuroFeedback = "Alerta de secuestro amigdalino secundario. Riesgo de descarga motora involuntaria (irritabilidad).";
+                } else { // Agotamiento
+                    desgaste = 98;
+                    cliniFeedback = "Alerta crítica de Burnout. Has consumido las últimas reservas energéticas de tu Yo. Se vulnera la neutralidad técnica.";
+                    neuroFeedback = "Disrritmia drástica del cortisol e hiperventilación. Exige pausa fisiológica inmediata y reposición del sueño.";
+                }
+            }
+
+            // Penalizadores por gatillos adicionales
+            if (triggers.includes("Agresión Narcisista")) desgaste = Math.min(100, desgaste + 10);
+            if (triggers.includes("Ataque al Encuadre")) desgaste = Math.min(100, desgaste + 5);
+            if (triggers.includes("Demanda Erotizada")) desgaste = Math.min(100, desgaste + 8);
+            if (triggers.includes("Pasividad / Sueño")) desgaste = Math.min(100, desgaste + 6);
+
+            // Generar nuevo ítem
+            const now = new Date();
+            const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            const newEntry = {
+                id: Date.now(),
+                paciente: paciente.toUpperCase(),
+                date: dateStr,
+                pre: pre,
+                post: post,
+                triggers: triggers,
+                nota: nota,
+                desgaste: desgaste,
+                feedbackClinical: cliniFeedback,
+                feedbackNeuro: neuroFeedback
+            };
+
+            // Guardar e impactar
+            database.unshift(newEntry);
+            saveToCache();
+            renderLogs();
+            playFeedbackBeep("complete");
+
+            // Mostrar el análisis dinámico en pantalla
+            displayAnalysis(newEntry);
+
+            // Limpiar formulario activo
+            document.getElementById('paciente').value = "";
+            document.getElementById('preSesion').value = "Equilibrio";
+            document.getElementById('postSesion').value = "Homeostasis";
+            document.getElementById('nota').value = "";
+            resetTriggerBadges();
+
+            showCustomAlert("Bitácora Registrada", "La telemetría de la sesión con " + paciente.toUpperCase() + " ha sido integrada al historial de auto-regulación.", "success");
+        }
+
+        // 7. VISOR DETALLADO DE BITÁCORA SELECCIONADA
+        function selectLogEntry(id) {
+            const entry = database.find(item => item.id === id);
+            if (!entry) return;
+
+            playFeedbackBeep("success");
+            displayAnalysis(entry);
+        }
+
+        function displayAnalysis(entry) {
+            document.getElementById('analisis-vacio').classList.add('hidden');
+            const panel = document.getElementById('analisis-panel');
+            panel.classList.remove('hidden');
+
+            // Actualizar porcentaje y textos
+            const hpaBar = document.getElementById('hpa-stress-bar');
+            const hpaBadge = document.getElementById('hpa-status-badge');
+            const hpaDesc = document.getElementById('hpa-stress-desc');
+
+            hpaBar.style.width = `${entry.desgaste}%`;
+
+            if (entry.desgaste >= 75) {
+                hpaBar.className = "bg-red-500 h-full transition-all duration-500";
+                hpaBadge.innerText = "ALERTA LÍMBICA CRÍTICA";
+                hpaBadge.className = "text-[10px] font-bold font-mono text-red-500 bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded uppercase";
+                hpaDesc.innerText = "Fuerte descarga de cortisol y catecolaminas. Su corteza prefrontal ha perdido el filtro de asimilación del conflicto relacional.";
+                
+                document.getElementById('feedback-title').innerText = "VULNERABILIDAD TÉCNICA DETECTADA";
+                document.getElementById('feedback-title').className = "font-ui text-xs font-bold uppercase tracking-wider text-red-500 text-glow-fucsia";
+                document.getElementById('feedback-icon').className = "fa-solid fa-triangle-exclamation text-red-500 text-lg";
+            } else if (entry.desgaste >= 40) {
+                hpaBar.className = "bg-yellow-500 h-full transition-all duration-500";
+                hpaBadge.innerText = "RESONANCIA CONTRATRANSFERENCIAL";
+                hpaBadge.className = "text-[10px] font-bold font-mono text-yellow-500 bg-yellow-500/10 border border-yellow-500/20 px-2 py-0.5 rounded uppercase";
+                hpaDesc.innerText = "Tensión simpática en aumento. Se observa una irrupción moderada de la escena pulsional del paciente sobre el cuerpo del analista.";
+
+                document.getElementById('feedback-title').innerText = "RESONANCIA ACTIVA REGISTRADA";
+                document.getElementById('feedback-title').className = "font-ui text-xs font-bold uppercase tracking-wider text-yellow-500 text-glow-celeste";
+                document.getElementById('feedback-icon').className = "fa-solid fa-heart-pulse text-yellow-500 text-lg";
+            } else {
+                hpaBar.className = "bg-esmeralda h-full transition-all duration-500";
+                hpaBadge.innerText = "HOMEOSTASIS SÓLIDA";
+                hpaBadge.className = "text-[10px] font-bold font-mono text-esmeralda bg-esmeralda/10 border border-esmeralda/20 px-2 py-0.5 rounded uppercase";
+                hpaDesc.innerText = "El tono vagal domina el sistema autónomo. Corteza prefrontal completamente activa en la meta-escucha y asimetría del encuadre.";
+
+                document.getElementById('feedback-title').innerText = "AUTORREGULACIÓN CONVALIDADA";
+                document.getElementById('feedback-title').className = "font-ui text-xs font-bold uppercase tracking-wider text-esmeralda text-glow-esmeralda";
+                document.getElementById('feedback-icon').className = "fa-solid fa-circle-check text-esmeralda text-lg";
+            }
+
+            document.getElementById('feedback-clinical').innerText = entry.feedbackClinical;
+            document.getElementById('feedback-neuro').innerText = entry.feedbackNeuro;
+        }
+
+        function filterLogs() {
+            renderLogs();
+        }
+
+        function clearAllData() {
+            playFeedbackBeep("error");
+            if (confirm("¿Confirmas el formateo total de la telemetría DAR? Se perderán todos los logs clínicos almacenados.")) {
+                database = [];
+                saveToCache();
+                renderLogs();
+                document.getElementById('analisis-panel').classList.add('hidden');
+                document.getElementById('analisis-vacio').classList.remove('hidden');
+                showCustomAlert("Base de datos limpia", "Se han eliminado todos los registros del log pericial de auto-regulación.", "info");
+            }
+        }
+    </script>
+</body>
+</html>
